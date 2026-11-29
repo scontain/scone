@@ -127,20 +127,22 @@ printf "${VIOLET}"
 printf '%s\n' ''
 printf '%s\n' '## Download the script to install the SCONE platform'
 printf '%s\n' ''
-printf '%s\n' 'To simplify the cleanup, we download the installation script into a temporary directory:'
+printf '%s\n' 'To simplify the cleanup, we download the installation script into a new private temporary directory. `mktemp -d` creates it with mode 0700, so other users on the host cannot pre-create it, write into it, or read the files that `operator_controller` writes there (such as `.secrets_operator.yaml`). The directory is removed when the shell exits:'
 printf '%s\n' ''
 printf "${RESET}"
 
 printf "${ORANGE}"
-printf '%s\n' 'mkdir -p /tmp/SCONE_OPERATOR_CONTROLLER'
-printf '%s\n' 'cd /tmp/SCONE_OPERATOR_CONTROLLER'
+printf '%s\n' 'SCONE_OPERATOR_CONTROLLER_DIR="$(mktemp -d "${TMPDIR:-/tmp}/scone-operator-controller.XXXXXX")"'
+printf '%s\n' 'trap '\''rm -rf "$SCONE_OPERATOR_CONTROLLER_DIR"'\'' EXIT'
+printf '%s\n' 'cd "$SCONE_OPERATOR_CONTROLLER_DIR"'
 printf '%s\n' 'curl -fsSL https://raw.githubusercontent.com/scontain/SH/master/$SCONE_VERSION/operator_controller > operator_controller'
 printf '%s\n' 'chmod a+x operator_controller'
 printf '%s\n' 'echo "Downloaded script '\''operator_controller'\'' into directory $PWD"'
 printf "${RESET}"
 
-mkdir -p /tmp/SCONE_OPERATOR_CONTROLLER
-cd /tmp/SCONE_OPERATOR_CONTROLLER
+SCONE_OPERATOR_CONTROLLER_DIR="$(mktemp -d "${TMPDIR:-/tmp}/scone-operator-controller.XXXXXX")"
+trap 'rm -rf "$SCONE_OPERATOR_CONTROLLER_DIR"' EXIT
+cd "$SCONE_OPERATOR_CONTROLLER_DIR"
 curl -fsSL https://raw.githubusercontent.com/scontain/SH/master/$SCONE_VERSION/operator_controller > operator_controller
 chmod a+x operator_controller
 echo "Downloaded script 'operator_controller' into directory $PWD"
