@@ -64,11 +64,12 @@ echo "✅ Proceeding with context: $K8S_CONTEXT"
 
 ## Download the script to install the SCONE platform
 
-To simplify the cleanup, we download the installation script into a temporary directory:
+To simplify the cleanup, we download the installation script into a new private temporary directory. `mktemp -d` creates it with mode 0700, so other users on the host cannot pre-create it, write into it, or read the files that `operator_controller` writes there (such as `.secrets_operator.yaml`). The directory is removed when the shell exits:
 
 ```bash
-mkdir -p /tmp/SCONE_OPERATOR_CONTROLLER
-cd /tmp/SCONE_OPERATOR_CONTROLLER
+SCONE_OPERATOR_CONTROLLER_DIR="$(mktemp -d "${TMPDIR:-/tmp}/scone-operator-controller.XXXXXX")"
+trap 'rm -rf "$SCONE_OPERATOR_CONTROLLER_DIR"' EXIT
+cd "$SCONE_OPERATOR_CONTROLLER_DIR"
 curl -fsSL https://raw.githubusercontent.com/scontain/SH/master/$SCONE_VERSION/operator_controller > operator_controller
 chmod a+x operator_controller
 echo "Downloaded script 'operator_controller' into directory $PWD"

@@ -237,16 +237,20 @@ printf "%b" "$LILAC"
 printf '%s\n' ''
 printf '%s\n' '## Download the script to install the SCONE platform'
 printf '%s\n' ''
-printf '%s\n' 'To simplify the cleanup, we download the installation script into a temporary directory:'
+printf '%s\n' 'To simplify the cleanup, we download the installation script into a new private temporary directory. `mktemp -d` creates it with mode 0700, so other users on the host cannot pre-create it, write into it, or read the files that `operator_controller` writes there (such as `.secrets_operator.yaml`). The directory is removed when the shell exits:'
 printf '%s\n' ''
 printf "%b" "$RESET"
 
 pe "$(cat <<'EOF'
-mkdir -p /tmp/SCONE_OPERATOR_CONTROLLER
+SCONE_OPERATOR_CONTROLLER_DIR="$(mktemp -d "${TMPDIR:-/tmp}/scone-operator-controller.XXXXXX")"
 EOF
 )"
 pe "$(cat <<'EOF'
-cd /tmp/SCONE_OPERATOR_CONTROLLER
+trap 'rm -rf "$SCONE_OPERATOR_CONTROLLER_DIR"' EXIT
+EOF
+)"
+pe "$(cat <<'EOF'
+cd "$SCONE_OPERATOR_CONTROLLER_DIR"
 EOF
 )"
 pe "$(cat <<'EOF'
